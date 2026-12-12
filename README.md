@@ -8,6 +8,10 @@ A TRMNL calendar for one or two repeating shift schedules. Full and half-vertica
 
 Import `shift-calendar.zip` as a private plugin. Upload `assets/shift-calendar.png` separately for the icon. Choose one or two schedules and replace the fictional examples with short names or initials.
 
+Choose **Shift display → Icons** for a sun (day), up arrow (early), down arrow (late), moon (night) and cup (off). Each layout includes a key in icon mode. Text is the default.
+
+![Calendar with shift icons](assets/icons.png)
+
 For each person, pick a date when the first letter of their pattern applies. The pattern repeats forward and backward from that date. Each letter represents one calendar day. Spaces and commas are optional.
 
 | Code | Shift |

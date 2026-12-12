@@ -2,6 +2,7 @@ watch: [src, .trmnlp.yml]
 time_zone: Europe/Zurich
 custom_fields:
   mode: pair
+  shift_display: labels
   name_a: Alex
   start_a: '2026-01-05'
   pattern_a: DDNN OOOO

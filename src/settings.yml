@@ -19,6 +19,14 @@ custom_fields:
       - Two people: pair
       - One person: solo
     default: pair
+  - keyname: shift_display
+    field_type: select
+    name: Shift display
+    options:
+      - Text: labels
+      - Icons: icons
+    default: labels
+    help_text: Icons include a key for day, early, late, night and off.
   - keyname: name_a
     field_type: string
     name: First name or initials
