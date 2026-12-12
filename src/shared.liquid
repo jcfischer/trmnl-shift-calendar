@@ -1,0 +1,155 @@
+{% assign cfg = trmnl.plugin_settings.custom_fields_values %}
+{% capture board %}
+<div class="shift-board" data-zone="{{ trmnl.user.time_zone_iana | escape }}" data-mode="{{ cfg.mode | escape }}"
+  data-name-a="{{ cfg.name_a | escape }}" data-start-a="{{ cfg.start_a | escape }}" data-pattern-a="{{ cfg.pattern_a | escape }}"
+  data-name-b="{{ cfg.name_b | escape }}" data-start-b="{{ cfg.start_b | escape }}" data-pattern-b="{{ cfg.pattern_b | escape }}">
+  <div class="sc-content">Checking shifts…</div>
+</div>
+{% endcapture %}
+{% capture footer %}
+<div class="title_bar shift-title">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <rect x="2" y="4" width="20" height="18" rx="3"/><path d="M7 2v5m10-5v5M2 10h20m-14 6 3 3 5-6"/>
+  </svg>
+  <span class="title">Shift Calendar</span>
+  <span class="instance"></span>
+</div>
+<script>
+(() => {
+  function schedule(config, instant) {
+    const dayMs = 86400000
+    const dateKey = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: config.zone, year: 'numeric', month: '2-digit', day: '2-digit'
+    })
+    if (!config.zone) throw Error('Set your TRMNL time zone')
+    const today = Date.parse(dateKey.format(instant)) / dayMs
+    const people = (config.mode === 'solo' ? ['A'] : ['A','B']).map(id => {
+      const name = (config['name' + id] || '').trim()
+      const pattern = (config['pattern' + id] || '').toUpperCase().replace(/[\s,]+/g,'')
+      const start = config['start' + id]
+      const first = Date.parse(start)
+      const which = id === 'A' ? 'first' : 'second'
+      if (!name) throw Error('Enter the ' + which + ' name')
+      if (!Number.isFinite(first) || new Date(first).toISOString().slice(0,10) !== start)
+        throw Error('Check the ' + which + ' start date')
+      if (!/^[DELNO]+$/.test(pattern)) throw Error('Use D, E, L, N or O in the ' + which + ' pattern')
+      return {name, pattern, anchor: first / dayMs}
+    })
+    function dayAt(offset) {
+      const shifts = people.map(({pattern,anchor}) => {
+        const index = (today + offset - anchor) % pattern.length
+        return pattern[(index + pattern.length) % pattern.length]
+      })
+      return {date: new Date((today + offset) * dayMs), shifts, off: shifts.every(s => s === 'O')}
+    }
+    const days = Array.from({length:14}, (_,i) => dayAt(i))
+    let free = null
+    let weekend = null
+    for (let i = 0; i < 366 && (!free || !weekend); i++) {
+      const day = dayAt(i)
+      if (!day.off) continue
+      if (!free) free = day.date
+      if (day.date.getUTCDay() === 6 && dayAt(i + 1).off) weekend = day.date
+    }
+    return {people, days, free, weekend}
+  }
+
+  const bar = document.currentScript.previousElementSibling
+  const layout = bar.previousElementSibling
+  const root = layout.querySelector('.shift-board')
+  const content = root.querySelector('.sc-content')
+  const view = layout.dataset.shiftView
+  function add(parent, style, text) {
+    const el = document.createElement('div')
+    el.className = 'sc-' + style
+    el.textContent = text
+    parent.append(el)
+    return el
+  }
+  content.replaceChildren()
+  try {
+    const {people,days,free,weekend} = schedule(root.dataset, Date.now())
+    const single = people.length === 1
+    const compact = view === 'quadrant' || view === 'half_vertical'
+    const format = options => new Intl.DateTimeFormat('en-GB', {timeZone: 'UTC', ...options})
+    const short = format({day:'numeric',month:'short'})
+    const weekday = format({weekday:'short'})
+    const month = new Intl.DateTimeFormat('en-US', {month:'short',timeZone:'UTC'})
+    const today = days[0].date
+    const offLabel = single ? 'Day off' : 'Both off'
+    const next = free && free.getTime() === today.getTime() ? 'today'
+      : free && free.getTime() === days[1].date.getTime() ? 'tomorrow'
+      : free ? short.format(free) : ''
+    bar.querySelector('.instance').textContent = weekday.format(today) + ' · ' + short.format(today)
+    const head = add(content,'head','')
+    add(head,'headline',next ? offLabel + ' ' + next : (single ? 'No day off' : 'No overlap') + ' in 366 days')
+    const weekendText = weekend ? short.format(weekend) + ' – ' + short.format(new Date(weekend.getTime()+86400000)) : 'None in 366 days'
+    add(head,'weekend','Free weekend · ' + weekendText)
+    const titles = {D:'Day', E:'Early', L:'Late', N:'Night', O:'Off'}
+    const weeks = view === 'full' || view === 'half_vertical' ? 2 : 1
+    for (let week=0; week<weeks; week++) {
+      const grid = add(content,'week','')
+      const slots = days.slice(week*7,week*7+7)
+      add(grid,'month',month.format(slots[0].date))
+      slots.forEach(({date}, i) => {
+        const cell = add(grid,'date','')
+        if (!week && !i) cell.classList.add('sc-today')
+        const label = compact ? weekday.format(date).slice(0,2) : weekday.format(date)
+        add(cell,'weekday',i && date.getUTCDate() === 1 ? month.format(date) : label)
+        add(cell,'number',date.getUTCDate())
+      })
+      people.forEach(({name}, index) => {
+        add(grid,'name',name)
+        slots.forEach(({shifts,off}) => {
+          const code = shifts[index]
+          const cell = add(grid,'shift',compact ? code : titles[code])
+          if (code === 'N') cell.classList.add('sc-night')
+          if (off) cell.classList.add('sc-free')
+        })
+      })
+    }
+    if (compact) add(content,'key','D Day · E Early · L Late · N Night · O Off')
+  } catch (error) {
+    content.replaceChildren()
+    add(content,'error',error instanceof RangeError ? 'Check your TRMNL time zone' : error.message)
+  }
+})()
+</script>
+{% endcapture %}
+<style>
+  .shift-board { width:100%; height:100%; container-type:size; }
+  .shift-board .sc-content {
+    display:flex; flex-direction:column; justify-content:center; height:100%;
+    gap:min(3cqh,3cqw); font:600 min(2.5cqw,8cqh)/1.15 "Inter Variable",Arial,sans-serif;
+    font-variant-numeric:tabular-nums;
+  }
+  .shift-board .sc-head { display:flex; align-items:center; justify-content:space-between; gap:1cqw; }
+  .shift-board .sc-headline { font-size:1.65em; font-weight:750; letter-spacing:-0.035em; }
+  .shift-board .sc-weekend { font-size:0.94em; }
+  .shift-board .sc-week {
+    display:grid; grid-template-columns:1.55fr repeat(7,minmax(0,1fr));
+    gap:min(1.3cqh,1.25cqw) 0.55cqw; align-items:stretch;
+  }
+  .shift-board .sc-week > div { display:flex; align-items:center; justify-content:center; }
+  .shift-board .sc-week .sc-month, .shift-board .sc-week .sc-name { justify-content:flex-start; }
+  .shift-board .sc-week .sc-name {
+    display:block; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; align-self:center;
+  }
+  .shift-board .sc-month { font-weight:750; text-transform:uppercase; letter-spacing:0.06em; }
+  .shift-board .sc-date { flex-direction:column; padding:0.15em 0; }
+  .shift-board .sc-weekday { font-size:0.8em; }
+  .shift-board .sc-number { font-size:1.25em; font-weight:750; }
+  .shift-board .sc-shift { padding:0.24em 0; border:0.1em solid transparent; }
+  .shift-board .sc-today, .shift-board .sc-night { background:#000; color:#fff; border-radius:0.28em; }
+  .shift-board .sc-free { border-color:currentColor; border-radius:0.28em; font-weight:800; }
+  .shift-board .sc-key { text-align:center; font-size:0.83em; }
+  .shift-board .sc-error { font-size:1.3em; text-align:center; }
+  [data-shift-view="full"] .sc-content { font-size:min(2.8cqw,5.5cqh); }
+  [data-shift-view="half_vertical"] .sc-content,
+  [data-shift-view="quadrant"] .sc-content { font-size:min(4.3cqw,8.6cqh); }
+  [data-shift-view="half_vertical"] .sc-head,
+  [data-shift-view="quadrant"] .sc-head { flex-direction:column; gap:0.2em; }
+  [data-shift-view="half_vertical"] .sc-content { gap:5cqh; }
+  [data-shift-view="half_vertical"] .sc-week { row-gap:2cqh; }
+  .screen--frame .title_bar.shift-title { zoom:2.4; }
+</style>

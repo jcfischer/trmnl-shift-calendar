@@ -1,0 +1,51 @@
+name: Shift Calendar
+description: Rotating shifts and days off
+strategy: static
+static_data: '{}'
+framework_version: latest
+no_screen_padding: 'no'
+dark_mode: 'no'
+refresh_interval: 60
+custom_fields:
+  - keyname: about
+    name: About Shift Calendar
+    field_type: author_bio
+    category: calendar,life
+    description: 'See your shifts, days off together and next free weekend. Enter one letter per day starting on the date you select. D = day, E = early, L = late, N = night, O = off. Night shifts appear on the day they start. Use short names or initials. The examples are fictional.'
+  - keyname: mode
+    field_type: select
+    name: Schedules to show
+    options:
+      - Two people: pair
+      - One person: solo
+    default: pair
+  - keyname: name_a
+    field_type: string
+    name: First name or initials
+    default: Alex
+  - keyname: start_a
+    field_type: date
+    name: First cycle start
+    default: '2026-01-05'
+    help_text: Choose a date when the first letter of this pattern applies.
+  - keyname: pattern_a
+    field_type: string
+    name: First repeating pattern
+    default: DDNN OOOO
+    help_text: For example, DDNN OOOO means two days, two nights, four days off.
+  - keyname: name_b
+    field_type: string
+    name: Second name or initials
+    optional: true
+    default: Sam
+  - keyname: start_b
+    field_type: date
+    name: Second cycle start
+    optional: true
+    default: '2026-01-05'
+  - keyname: pattern_b
+    field_type: string
+    name: Second repeating pattern
+    optional: true
+    default: DDDDD OO
+    help_text: For a Monday to Friday schedule, choose a Monday and enter DDDDD OO.

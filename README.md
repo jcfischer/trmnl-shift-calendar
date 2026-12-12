@@ -1,0 +1,34 @@
+# Shift Calendar
+
+A TRMNL calendar for one or two repeating shift schedules. Full and half-vertical views show the next 14 days including today. Half-horizontal and quadrant views show seven days.
+
+![Two rotating schedules](assets/preview.png)
+
+## Setup
+
+Import `shift-calendar.zip` as a private plugin. Upload `assets/shift-calendar.png` separately for the icon. Choose one or two schedules and replace the fictional examples with short names or initials.
+
+For each person, pick a date when the first letter of their pattern applies. The pattern repeats forward and backward from that date. Each letter represents one calendar day. Spaces and commas are optional.
+
+| Code | Shift |
+| --- | --- |
+| D | Day |
+| E | Early |
+| L | Late |
+| N | Night |
+| O | Off |
+
+For example, `DDNN OOOO` gives Alex two day shifts, two nights and four days off. Sam uses `DDDDD OO` starting on a Monday for a Monday–Friday schedule.
+
+The calendar uses your TRMNL account time zone and searches up to 366 days for the next day off and full Saturday–Sunday weekend off. In two-person mode both schedules must show O. A night shift is recorded on its start date, so a day marked off may include the end of the previous night shift. The plugin uses no external calendar service.
+
+## Test and package
+
+Run from the repository root with Node.js, Ruby with Liquid and Minitest, and zip installed.
+
+```sh
+node --test test/*.cjs
+ruby test/import.rb
+zip -jq shift-calendar.zip src/settings.yml src/*.liquid
+unzip -tq shift-calendar.zip
+```

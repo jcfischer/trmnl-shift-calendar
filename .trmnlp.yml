@@ -1,0 +1,10 @@
+watch: [src, .trmnlp.yml]
+time_zone: Europe/Zurich
+custom_fields:
+  mode: pair
+  name_a: Alex
+  start_a: '2026-01-05'
+  pattern_a: DDNN OOOO
+  name_b: Sam
+  start_b: '2026-01-05'
+  pattern_b: DDDDD OO
