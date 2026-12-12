@@ -3,7 +3,7 @@
 <div class="shift-board" data-display="{{ cfg.shift_display | default: 'icons' | escape }}" data-zone="{{ trmnl.user.time_zone_iana | escape }}" data-mode="{{ cfg.mode | escape }}"
   data-name-a="{{ cfg.name_a | escape }}" data-start-a="{{ cfg.start_a | escape }}" data-pattern-a="{{ cfg.pattern_a | escape }}"
   data-name-b="{{ cfg.name_b | escape }}" data-start-b="{{ cfg.start_b | escape }}" data-pattern-b="{{ cfg.pattern_b | escape }}">
-  <div class="sc-content">Checking shifts…</div>
+  <div class="sc-content"><span class="description">Checking shifts…</span></div>
 </div>
 {% endcapture %}
 {% capture footer %}
@@ -66,9 +66,25 @@
   const root = layout.querySelector('.shift-board')
   const content = root.querySelector('.sc-content')
   const view = layout.dataset.shiftView
+  const compact = view === 'quadrant' || view === 'half_vertical'
+  const nameLabel = compact ? 'label label--small lg:label--large' : 'label lg:label--large'
+  const smallLabel = 'label label--small lg:label--base'
+  const typography = {
+    headline: compact ? 'value value--xsmall lg:value--base' : 'value value--small lg:value--xlarge',
+    weekend: compact ? 'description lg:description--large' : 'description lg:description--xlarge',
+    month: nameLabel,
+    name: nameLabel,
+    weekday: smallLabel,
+    number: compact ? 'value value--xxsmall lg:value--small' : 'value value--xsmall lg:value--small',
+    shift: 'label lg:label--large',
+    item: smallLabel,
+    key: smallLabel,
+    error: 'description lg:description--large'
+  }
   function add(parent, style, text) {
     const el = document.createElement('div')
     el.className = 'sc-' + style
+    if (typography[style] && (style !== 'shift' || text)) el.className += ' ' + typography[style]
     el.textContent = text
     parent.append(el)
     return el
@@ -79,7 +95,6 @@
     const weeks = rows * 2
     const {people,days,free,weekend} = schedule(root.dataset, Date.now(), weeks)
     const single = people.length === 1
-    const compact = view === 'quadrant' || view === 'half_vertical'
     const format = options => new Intl.DateTimeFormat('en-GB', {timeZone: 'UTC', ...options})
     const short = format({day:'numeric',month:'short'})
     const weekday = format({weekday:'short'})
@@ -122,7 +137,7 @@
       add(grid,'month',month.format(slots[0].date))
       slots.forEach(({date}, i) => {
         const cell = add(grid,'date','')
-        if (!week && !i) cell.classList.add('sc-today')
+        if (!week && !i) cell.classList.add('sc-today','inverse')
         const label = compact ? weekday.format(date).slice(0,2) : weekday.format(date)
         add(cell,'weekday',i && date.getUTCDate() === 1 ? month.format(date) : label)
         add(cell,'number',date.getUTCDate())
@@ -133,7 +148,7 @@
           const code = shifts[index]
           const cell = add(grid,'shift',icons ? '' : compact ? code : titles[code])
           if (icons) icon(cell,code)
-          if (code === 'N') cell.classList.add('sc-night')
+          if (code === 'N') cell.classList.add('sc-night','inverse')
           if (off) cell.classList.add('sc-free')
         })
       })
@@ -157,12 +172,9 @@
   .shift-board { width:100%; height:100%; container-type:size; }
   .shift-board .sc-content {
     display:flex; flex-direction:column; justify-content:center; height:100%;
-    gap:min(3cqh,3cqw); font:600 min(2.5cqw,8cqh)/1.15 "Inter Variable",Arial,sans-serif;
-    font-variant-numeric:tabular-nums;
+    gap:min(3cqh,3cqw); font-size:min(2.5cqw,8cqh);
   }
-  .shift-board .sc-head { display:flex; align-items:center; justify-content:space-between; gap:1cqw; }
-  .shift-board .sc-headline { font-size:1.65em; font-weight:750; letter-spacing:-0.035em; }
-  .shift-board .sc-weekend { font-size:0.94em; }
+  .shift-board .sc-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1cqw; }
   .shift-board .sc-week {
     display:grid; grid-template-columns:1.55fr repeat(7,minmax(0,1fr));
     gap:min(1.3cqh,1.25cqw) 0.55cqw; align-items:stretch;
@@ -172,13 +184,11 @@
   .shift-board .sc-week .sc-name {
     display:block; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; align-self:center;
   }
-  .shift-board .sc-month { font-weight:750; text-transform:uppercase; letter-spacing:0.06em; }
+  .shift-board .sc-month { text-transform:uppercase; }
   .shift-board .sc-date { flex-direction:column; padding:0.15em 0; }
-  .shift-board .sc-weekday { font-size:0.8em; }
-  .shift-board .sc-number { font-size:1.25em; font-weight:750; }
   .shift-board .sc-shift { padding:0.24em 0; border:0.1em solid transparent; }
   .shift-board .sc-today, .shift-board .sc-night { background:#000; color:#fff; border-radius:0.28em; }
-  .shift-board .sc-free { border-color:currentColor; border-radius:0.28em; font-weight:800; }
+  .shift-board .sc-free { border-color:currentColor; border-radius:0.28em; }
   .shift-board svg {
     width:1.45em; height:1.45em; fill:none; stroke:currentColor;
     stroke-linecap:round; stroke-linejoin:round; stroke-width:2.4;
@@ -186,10 +196,9 @@
   .shift-board .sc-legend, .shift-board .sc-item {
     display:flex; align-items:center; justify-content:center; gap:0.2em;
   }
-  .shift-board .sc-legend { font-size:0.83em; gap:1em; }
+  .shift-board .sc-legend { gap:min(1em,3cqw); }
   .shift-board[data-display="icons"] .sc-shift { padding:0.07em 0; }
-  .shift-board .sc-key { text-align:center; font-size:0.83em; }
-  .shift-board .sc-error { font-size:1.3em; text-align:center; }
+  .shift-board .sc-key, .shift-board .sc-error { text-align:center; justify-content:center; }
   [data-shift-view="full"] .sc-content { font-size:min(2.8cqw,5.5cqh); }
   [data-shift-view="half_vertical"] .sc-content,
   [data-shift-view="quadrant"] .sc-content { font-size:min(4.3cqw,8.6cqh); }
@@ -200,6 +209,7 @@
   .shift-board .sc-week.sc-extra { display:none; }
   .screen--portrait .shift-board .sc-week.sc-extra { display:grid; }
   .screen--portrait .shift-board .sc-content { justify-content:space-evenly; gap:1cqh; }
+  .screen--portrait .shift-board .sc-head { flex-direction:column; gap:0.2em; }
   .screen--portrait .shift-board .sc-week { row-gap:0.9cqh; }
   .screen--portrait [data-shift-view="half_vertical"] .sc-content { font-size:min(4.3cqw,2.8cqh); }
   .screen--portrait [data-shift-view="quadrant"] .sc-content { font-size:min(4.3cqw,4.8cqh); }
