@@ -1,6 +1,6 @@
 # Shift Calendar
 
-A TRMNL calendar for one or two repeating shift schedules. Full and half-vertical views show the next 14 days including today. Half-horizontal and quadrant views show seven days.
+A TRMNL calendar for one or two repeating shift schedules. In landscape, full and half-vertical views show two weeks starting today. Half-horizontal and quadrant views show one week. Portrait doubles these ranges to four and two weeks respectively.
 
 ![Calendar with shift icons](assets/icons.png)
 

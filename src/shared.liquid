@@ -16,7 +16,7 @@
 </div>
 <script>
 (() => {
-  function schedule(config, instant) {
+  function schedule(config, instant, weeks = 2) {
     const dayMs = 86400000
     const dateKey = new Intl.DateTimeFormat('sv-SE', {
       timeZone: config.zone, year: 'numeric', month: '2-digit', day: '2-digit'
@@ -42,7 +42,7 @@
       })
       return {date: new Date((today + offset) * dayMs), shifts, off: shifts.every(s => s === 'O')}
     }
-    const days = Array.from({length:14}, (_,i) => dayAt(i))
+    const days = Array.from({length:weeks * 7}, (_,i) => dayAt(i))
     let free = null
     let weekend = null
     for (let i = 0; i < 366 && (!free || !weekend); i++) {
@@ -75,7 +75,10 @@
   }
   content.replaceChildren()
   try {
-    const {people,days,free,weekend} = schedule(root.dataset, Date.now())
+    const portrait = layout.closest('.screen--portrait')
+    const rows = view === 'full' || view === 'half_vertical' ? 2 : 1
+    const weeks = portrait ? rows * 2 : rows
+    const {people,days,free,weekend} = schedule(root.dataset, Date.now(), weeks)
     const single = people.length === 1
     const compact = view === 'quadrant' || view === 'half_vertical'
     const format = options => new Intl.DateTimeFormat('en-GB', {timeZone: 'UTC', ...options})
@@ -113,7 +116,6 @@
       svg.append(path)
       parent.append(svg)
     }
-    const weeks = view === 'full' || view === 'half_vertical' ? 2 : 1
     for (let week=0; week<weeks; week++) {
       const grid = add(content,'week','')
       const slots = days.slice(week*7,week*7+7)
@@ -195,6 +197,10 @@
   [data-shift-view="quadrant"] .sc-head { flex-direction:column; gap:0.2em; }
   [data-shift-view="half_vertical"] .sc-content { gap:5cqh; }
   [data-shift-view="half_vertical"] .sc-week { row-gap:2cqh; }
+  .screen--portrait .shift-board .sc-content { justify-content:space-evenly; gap:1cqh; }
+  .screen--portrait .shift-board .sc-week { row-gap:0.9cqh; }
+  .screen--portrait [data-shift-view="half_vertical"] .sc-content { font-size:min(4.3cqw,2.8cqh); }
+  .screen--portrait [data-shift-view="quadrant"] .sc-content { font-size:min(4.3cqw,4.8cqh); }
   .title_bar.shift-title .instance { color:inherit; }
   .screen--frame .title_bar.shift-title { zoom:2.4; }
 </style>

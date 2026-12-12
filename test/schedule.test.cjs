@@ -59,3 +59,11 @@ test('weekend ranges collapse repeated months and preserve month and year rollov
   assert.equal(range(new Date('2022-12-31'),short),'31 Dec–1 Jan')
   assert.equal(range(null,short),'None in 366 days')
 })
+
+test('portrait extends both rotations through four weeks',()=>{
+  const {days} = schedule(defaults, Date.parse('2026-01-05T12:00Z'), 4)
+  assert.equal(days.length,28)
+  assert.equal(date(days[27].date),'2026-02-01')
+  assert.equal(days.map(d=>d.shifts[0]).join(''),'DDNNOOOO'.repeat(3)+'DDNN')
+  assert.equal(days.map(d=>d.shifts[1]).join(''),'DDDDDOO'.repeat(4))
+})
