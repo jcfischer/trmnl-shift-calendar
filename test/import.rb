@@ -24,11 +24,11 @@ class ShiftImportTest < Minitest::Test
       markup = File.read(File.join(@root,"src/#{view}.liquid"))
       html = Liquid::Template.parse(shared + markup, error_mode: :strict).render!({'trmnl'=>trmnl}, strict_variables: true)
       assert_includes html, 'data-name-a="A &amp; &quot;B&quot;"'
-      assert_includes html, 'data-display="labels"'
-      fields['shift_display'] = 'icons'
-      icons = Liquid::Template.parse(shared + markup).render!({'trmnl'=>trmnl})
-      assert_includes icons, 'data-display="icons"'
+      assert_includes html, 'data-display="icons"'
       fields['shift_display'] = 'labels'
+      labels = Liquid::Template.parse(shared + markup).render!({'trmnl'=>trmnl})
+      assert_includes labels, 'data-display="labels"'
+      fields['shift_display'] = 'icons'
       assert_includes html, 'data-zone="Europe/Zurich"'
       assert_includes html, "data-shift-view=\"#{view}\""
       assert_equal 1, html.scan('<script>').size

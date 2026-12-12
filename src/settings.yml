@@ -25,7 +25,7 @@ custom_fields:
     options:
       - Text: labels
       - Icons: icons
-    default: labels
+    default: icons
     help_text: Icons include a key for day, early, late, night and off.
   - keyname: name_a
     field_type: string

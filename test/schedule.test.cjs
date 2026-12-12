@@ -50,3 +50,12 @@ test('invalid dates, codes and absent names give actionable errors',()=>{
   assert.throws(()=>run({patternA:'DDNX'}),/first pattern/)
   assert.throws(()=>run({nameA:' '}),/first name/)
 })
+
+test('weekend ranges collapse repeated months and preserve month and year rollovers',()=>{
+  const range = vm.runInNewContext(text.slice(text.indexOf('function weekendRange'), text.indexOf('  const bar'))+'\nweekendRange')
+  const short = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})
+  assert.equal(range(new Date('2026-12-19'),short),'19–20 Dec')
+  assert.equal(range(new Date('2026-01-31'),short),'31 Jan–1 Feb')
+  assert.equal(range(new Date('2022-12-31'),short),'31 Dec–1 Jan')
+  assert.equal(range(null,short),'None in 366 days')
+})

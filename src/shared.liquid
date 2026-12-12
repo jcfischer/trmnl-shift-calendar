@@ -1,6 +1,6 @@
 {% assign cfg = trmnl.plugin_settings.custom_fields_values %}
 {% capture board %}
-<div class="shift-board" data-display="{{ cfg.shift_display | default: 'labels' | escape }}" data-zone="{{ trmnl.user.time_zone_iana | escape }}" data-mode="{{ cfg.mode | escape }}"
+<div class="shift-board" data-display="{{ cfg.shift_display | default: 'icons' | escape }}" data-zone="{{ trmnl.user.time_zone_iana | escape }}" data-mode="{{ cfg.mode | escape }}"
   data-name-a="{{ cfg.name_a | escape }}" data-start-a="{{ cfg.start_a | escape }}" data-pattern-a="{{ cfg.pattern_a | escape }}"
   data-name-b="{{ cfg.name_b | escape }}" data-start-b="{{ cfg.start_b | escape }}" data-pattern-b="{{ cfg.pattern_b | escape }}">
   <div class="sc-content">Checking shifts…</div>
@@ -54,6 +54,13 @@
     return {people, days, free, weekend}
   }
 
+  function weekendRange(start, short) {
+    if (!start) return 'None in 366 days'
+    const end = new Date(start.getTime() + 86400000)
+    const first = start.getUTCMonth() === end.getUTCMonth() ? start.getUTCDate() : short.format(start)
+    return first + '–' + short.format(end)
+  }
+
   const bar = document.currentScript.previousElementSibling
   const layout = bar.previousElementSibling
   const root = layout.querySelector('.shift-board')
@@ -83,14 +90,15 @@
     bar.querySelector('.instance').textContent = weekday.format(today) + ' · ' + short.format(today)
     const head = add(content,'head','')
     add(head,'headline',next ? offLabel + ' ' + next : (single ? 'No day off' : 'No overlap') + ' in 366 days')
-    const weekendText = weekend ? short.format(weekend) + ' – ' + short.format(new Date(weekend.getTime()+86400000)) : 'None in 366 days'
+    const weekendText = weekendRange(weekend, short)
     add(head,'weekend','Free weekend · ' + weekendText)
     const titles = {D:'Day', E:'Early', L:'Late', N:'Night', O:'Off'}
     const icons = root.dataset.display === 'icons'
+    const horizon = 'M2 21h20M6 21a6 6 0 0 1 12 0M3 12l2 2m14 0 2-2'
     const paths = {
       D:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
-      E:'M3 20h18M12 15V3M6 9l6-6 6 6',
-      L:'M3 20h18M12 3v12M6 9l6 6 6-6',
+      E:horizon + 'M12 11V2M8 6l4-4 4 4',
+      L:horizon + 'M12 2v9M8 7l4 4 4-4',
       N:'M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z',
       O:'M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 9h2a3 3 0 0 1 0 6h-2M7 3v1m6-1v1'
     }
@@ -187,5 +195,6 @@
   [data-shift-view="quadrant"] .sc-head { flex-direction:column; gap:0.2em; }
   [data-shift-view="half_vertical"] .sc-content { gap:5cqh; }
   [data-shift-view="half_vertical"] .sc-week { row-gap:2cqh; }
+  .title_bar.shift-title .instance { color:inherit; }
   .screen--frame .title_bar.shift-title { zoom:2.4; }
 </style>

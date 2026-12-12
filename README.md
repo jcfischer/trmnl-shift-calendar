@@ -2,15 +2,15 @@
 
 A TRMNL calendar for one or two repeating shift schedules. Full and half-vertical views show the next 14 days including today. Half-horizontal and quadrant views show seven days.
 
-![Two rotating schedules](assets/preview.png)
+![Calendar with shift icons](assets/icons.png)
 
 ## Setup
 
 Import `shift-calendar.zip` as a private plugin. Upload `assets/shift-calendar.png` separately for the icon. Choose one or two schedules and replace the fictional examples with short names or initials.
 
-Choose **Shift display → Icons** for a sun (day), up arrow (early), down arrow (late), moon (night) and cup (off). Each layout includes a key in icon mode. Text is the default.
+Icons are the default. A sun means day, sunrise means early, sunset means late, a moon means night and a cup means off. Each layout includes a key in icon mode. Choose **Shift display → Text** for labels.
 
-![Calendar with shift icons](assets/icons.png)
+![Text layout](assets/preview.png)
 
 For each person, pick a date when the first letter of their pattern applies. The pattern repeats forward and backward from that date. Each letter represents one calendar day. Spaces and commas are optional.
 
